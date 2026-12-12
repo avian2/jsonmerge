@@ -120,8 +120,12 @@ class Version(Strategy):
 
         if not ignoreDups or last_entry.is_undef() or last_entry['value'].val != head.val:
             base.val.append(self.add_metadata(head.val, metadata))
-            if limit is not None:
-                base.val = base.val[-limit:]
+
+        if limit is not None:
+            # A limit of zero allows no entries at all, and trimming has to run
+            # even when no new entry was appended, or an existing history can
+            # stay longer than the limit the generated schema allows.
+            base.val = base.val[-limit:] if limit > 0 else []
 
         return base
 
